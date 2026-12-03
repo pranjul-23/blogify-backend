@@ -1,5 +1,4 @@
-const File = require("../models/fileupload");
-const { uploadToS3 } = require("../services/uploadService");
+const { uploadToS3 } = require("../services/upload.service");
 
 async function handleFileUpload(req, res) {
   try {
@@ -18,13 +17,17 @@ async function handleFileUpload(req, res) {
         message: "Invalid upload folder.",
       });
     }
-    const imageUrl = await uploadToS3(folder, req.file);
+    const { key, url } = await uploadToS3(folder, req.file);
 
-    const file = await File.create({
-      filename: req.file.originalname,
-      filepath: imageUrl,
+    return res.status(201).json({
+      success: true,
+      message: "File uploaded successfully.",
+      data: {
+        filename: req.file.originalname,
+        key, // Save this in blogs.blog_image_key (or users.profile_image_key)
+        url, // Use this to preview the uploaded image in Next.js
+      },
     });
-    return res.status(201).json({ success: true, data: file });
   } catch (error) {
     return res.status(500).json({
       success: false,

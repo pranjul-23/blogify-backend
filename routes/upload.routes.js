@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const multer = require("multer");
-const { handleFileUpload } = require("../controllers/fileupload");
+const { handleFileUpload } = require("../controllers/upload.controller");
 
 const router = Router();
 

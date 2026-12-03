@@ -6,7 +6,7 @@ const s3 = require("../config/s3");
 async function uploadToS3(folder, file) {
   // 1. Strip original extension and sanitize filename
   const rawName = path.parse(file.originalname).name.replace(/\s+/g, "-");
-  const key = `${folder}/${Date.now()}-${rawName}webp`;
+  const key = `${folder}/${Date.now()}-${rawName}.webp`;
 
   // 2. Compress and optimize image using Sharp
   const optimizedBuffer = await sharp(file.buffer)
@@ -29,7 +29,7 @@ async function uploadToS3(folder, file) {
   // Direct public URL for OCI Object Storage
   const publicUrl = `https://objectstorage.${process.env.OCI_REGION}.oraclecloud.com/n/${process.env.OCI_NAMESPACE}/b/${process.env.OCI_BUCKET_NAME}/o/${encodeURIComponent(key)}`;
 
-  return publicUrl;
+  return { key, url: publicUrl };
 }
 
 module.exports = {
